@@ -1,0 +1,2584 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>💎 수학 알바 대작전! - 송송수학</title>
+  <style>
+    :root {
+      --bg-deep: #0c1124;
+      --bg-card: #181f3d;
+      --bg-panel: #232c54;
+      --gold: #fbbf24;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --mint: #34d399;
+      --ruby: #fb7185;
+      --purple: #a78bfa;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --border: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #243066 0%, var(--bg-deep) 85%);
+      color: var(--text-main);
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 8px 10px 30px;
+    }
+
+    button, a.btn-link {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button * { pointer-events: none; }
+    button:active, a.btn-link:active { transform: scale(0.96); }
+
+    /* =========================================================
+       세로 분수 & 대분수 스타일 (분자 / 가로선 / 분모)
+       ========================================================= */
+    .mixed-frac {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      gap: 2px;
+      margin: 0 3px;
+    }
+    .mixed-whole {
+      font-weight: 900;
+      font-size: 1.08em;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      line-height: 1.05;
+      font-weight: 900;
+    }
+    .frac-num {
+      padding: 0 4px 2px;
+      border-bottom: 2.5px solid currentColor;
+      min-width: 18px;
+      text-align: center;
+    }
+    .frac-den {
+      padding: 2px 4px 0;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* =========================================================
+       1. 메인 16:9 배경 일러스트 스테이지 & 모서리 HUD
+       ========================================================= */
+    .hero-stage-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 3px solid var(--gold);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      background: #38bdf8;
+    }
+
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+    }
+
+    .hero-fallback-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    /* 상단 좌·우 모서리 오버레이 HUD (중앙 타이틀 보존) */
+    .hero-top-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: auto;
+      max-width: 48%;
+    }
+    .hud-group.right {
+      justify-content: flex-end;
+    }
+
+    .hud-pill-btn {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+    }
+    .hud-pill-btn.worker {
+      border-color: var(--mint);
+      color: #ecfdf5;
+    }
+    .hud-pill-btn.bg-upload {
+      background: rgba(14, 116, 144, 0.92);
+      border-color: #67e8f9;
+      color: #ecfeff;
+    }
+    .hud-pill-btn.shop {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.94), rgba(236, 72, 153, 0.94));
+      border-color: #f5d0fe;
+    }
+    .hud-pill-btn.ledger {
+      background: rgba(15, 23, 42, 0.92);
+      border-color: var(--gold);
+      color: #fde047;
+    }
+    .hud-pill-btn.lobby {
+      background: rgba(2, 132, 199, 0.92);
+      border-color: #bae6fd;
+    }
+
+    /* 일러스트 하단 컨베이어 벨트 4개 상자 정밀 핫스팟 (left: 11%..90%, bottom: 3%, height: 34%) */
+    .crate-hotspots-layer {
+      position: absolute;
+      left: 11%;
+      width: 79%;
+      bottom: 3%;
+      height: 34%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5%;
+      z-index: 18;
+    }
+
+    .crate-hotspot {
+      background: rgba(255, 255, 255, 0.01);
+      border: 2.5px solid transparent;
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 4px;
+    }
+
+    .crate-hotspot:hover,
+    .crate-hotspot:focus-visible {
+      background: rgba(253, 224, 71, 0.16);
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.75);
+      transform: translateY(-3px);
+    }
+
+    .crate-hotspot.my-grade-glow {
+      border-color: rgba(52, 211, 153, 0.9);
+      box-shadow: inset 0 0 12px rgba(52, 211, 153, 0.35), 0 0 12px rgba(52, 211, 153, 0.45);
+    }
+
+    .hotspot-wage-badge {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid var(--gold);
+      color: #fde047;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+    .crate-hotspot.my-grade-glow .hotspot-wage-badge {
+      background: #059669;
+      border-color: #a7f3d0;
+      color: #ffffff;
+    }
+
+    /* 일러스트 바로 아래 컴팩트 아바타 & 빠른 출근/학생 전환 바 */
+    .bottom-dock-strip {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #1d264d 0%, #141933 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.42);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dock-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dock-avatar-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .dock-avatar-frame {
+      width: 84px;
+      height: 84px;
+      border-radius: 18px;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.38) 0%, #0f1329 80%);
+      border: 2.5px solid var(--gold);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .dock-worker-name {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+    .dock-worker-desc {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+
+    .dock-quick-actions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .dock-btn {
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dock-btn.checkin {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--cyan);
+      color: #e0f2fe;
+    }
+    .dock-btn.wardrobe {
+      background: linear-gradient(90deg, #8b5cf6, #ec4899);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #6d28d9;
+    }
+
+    .quick-switcher-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    @media (max-width: 540px) {
+      .hero-top-hud {
+        top: 6px;
+        left: 6px;
+        right: 6px;
+      }
+      .hud-pill-btn {
+        padding: 4px 8px;
+        font-size: 0.68rem;
+      }
+      .hotspot-wage-badge {
+        font-size: 0.6rem;
+        padding: 1px 5px;
+      }
+    }
+
+    /* =========================================================
+       공통 카드 & 서브 화면 상단 바
+       ========================================================= */
+    .sub-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: rgba(24, 31, 61, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      position: sticky;
+      top: 6px;
+      z-index: 35;
+      backdrop-filter: blur(8px);
+    }
+
+    .sub-worker-pill {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--mint);
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .mini-btn {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .mini-btn.shop { background: rgba(167, 139, 250, 0.24); border-color: var(--purple); color: #ede9fe; }
+    .mini-btn.ledger { border-color: rgba(251, 191, 36, 0.55); color: var(--gold); }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 16px 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    /* =========================================================
+       2. 학년별 송송수학 연산 단계 선택 화면
+       ========================================================= */
+    .stage-menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .stage-item-btn {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 14px;
+      color: var(--text-main);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .stage-item-btn:hover {
+      border-color: var(--gold);
+      background: #2c3769;
+    }
+    .stage-num-badge {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--gold);
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+    .stage-name { font-size: 1.02rem; font-weight: 900; }
+    .stage-example { font-size: 0.82rem; color: var(--text-sub); margin-top: 2px; }
+
+    /* =========================================================
+       3. 아바타 꾸미기 상점
+       ========================================================= */
+    .shop-top-preview {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #27305e, #161b36);
+      border: 1.5px solid rgba(167, 139, 250, 0.5);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .shop-avatar-box { width: 126px; height: 126px; flex-shrink: 0; }
+    .shop-wallet-pill {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 0.96rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .cat-btn {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      color: var(--text-sub);
+      border-radius: 11px;
+      padding: 8px 4px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .cat-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .item-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 8px;
+      text-align: center;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .item-card.equipped {
+      border-color: var(--mint);
+      background: rgba(52, 211, 153, 0.14);
+    }
+    .item-badge {
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .item-badge.buy { background: rgba(251, 191, 36, 0.2); color: var(--gold); }
+    .item-badge.owned { background: rgba(56, 189, 248, 0.2); color: var(--cyan); }
+    .item-badge.wearing { background: var(--mint); color: #052e16; }
+
+    /* =========================================================
+       4. 보석 포장 작업 화면 (20문항 & 대형 아바타 작업 무대)
+       ========================================================= */
+    .progress-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .track {
+      height: 11px;
+      background: #0d1021;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .track-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--mint));
+      transition: width 0.3s ease;
+    }
+
+    .live-work-stage {
+      background: linear-gradient(180deg, #1b244d 0%, #141936 70%, #2b334d 70%, #1e2438 100%);
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      border-radius: 18px;
+      padding: 10px 12px 12px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stage-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .topic-pill {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.18);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .wage-pill {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.18);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .avatar-work-arena {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      min-height: 152px;
+      position: relative;
+    }
+    .big-worker-actor {
+      width: 150px;
+      height: 150px;
+      transition: transform 0.25s ease;
+    }
+    .big-worker-actor.packing-anim {
+      animation: workerCelebrate 0.65s ease-in-out 2;
+    }
+    @keyframes workerCelebrate {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-14px) scale(1.06); }
+      70% { transform: translateY(-4px) scale(1.02); }
+    }
+
+    .conveyor-box-actor {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border: 2.5px solid #fef08a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      min-width: 96px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 0 #78350f;
+      transition: transform 0.5s ease, opacity 0.4s ease;
+    }
+    .conveyor-box-actor.shipped {
+      animation: shipCrateSlide 1.1s ease forwards;
+    }
+    @keyframes shipCrateSlide {
+      0% { transform: translateX(0) scale(1); opacity: 1; }
+      35% { transform: translateX(0) scale(1.15); opacity: 1; }
+      100% { transform: translateX(140px) scale(0.85); opacity: 0; }
+    }
+    .box-stamp-label {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #451a03;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-top: 4px;
+      display: inline-block;
+    }
+    .box-stamp-label.approved {
+      background: #059669;
+      color: #ffffff;
+      transform: rotate(-6deg);
+    }
+
+    .order-card {
+      background: #11152b;
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .story-text {
+      font-size: 0.98rem;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    .story-text strong { color: var(--gold); }
+
+    .math-board {
+      font-size: 1.68rem;
+      font-weight: 900;
+      color: #ffffff;
+      background: var(--bg-panel);
+      border-radius: 12px;
+      padding: 12px 10px;
+      line-height: 1.45;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .opt-btn {
+      background: linear-gradient(180deg, #2f3969 0%, #222a52 100%);
+      border: 2.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 14px 8px;
+      color: var(--text-main);
+      font-size: 1.22rem;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #11152b;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .opt-btn.correct {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      border-color: #a7f3d0;
+      color: #042f2e;
+      box-shadow: 0 4px 0 #065f46;
+    }
+    .opt-btn.wrong {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      border-color: #fecdd3;
+      animation: shake 0.3s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .feedback {
+      margin-top: 12px;
+      border-radius: 13px;
+      padding: 11px 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: center;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: rgba(52, 211, 153, 0.18); border: 1.5px solid var(--mint); color: #a7f3d0; }
+    .feedback.err { background: rgba(251, 113, 133, 0.18); border: 1.5px solid var(--ruby); color: #fecdd3; }
+
+    .next-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 15px;
+      border-radius: 15px;
+      background: linear-gradient(90deg, var(--gold), var(--amber));
+      color: #1c1302;
+      font-size: 1.08rem;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #b45309;
+      display: none;
+    }
+    .next-btn.show { display: block; }
+
+    /* =========================================================
+       5. 퇴근 정산 화면
+       ========================================================= */
+    .honor-avatar-card {
+      width: 158px;
+      height: 158px;
+      margin: 0 auto 6px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.32) 0%, #141933 75%);
+      border: 3px solid var(--gold);
+      border-radius: 24px;
+      padding: 6px;
+    }
+    .payslip-box {
+      background: #12162b;
+      border: 2px dashed var(--gold);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 14px 0;
+      text-align: left;
+    }
+    .slip-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.92rem;
+    }
+    .slip-row:last-child {
+      border-bottom: none;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--gold);
+      padding-top: 10px;
+    }
+    .end-btns { display: flex; flex-direction: column; gap: 9px; }
+    .btn-full {
+      width: 100%;
+      padding: 14px;
+      border-radius: 15px;
+      font-size: 1.02rem;
+      font-weight: 900;
+      text-align: center;
+      display: block;
+    }
+    .btn-mint { background: linear-gradient(90deg, var(--mint), #10b981); color: #052e16; box-shadow: 0 4px 0 #047857; }
+    .btn-purple { background: linear-gradient(90deg, #8b5cf6, #ec4899); color: #ffffff; box-shadow: 0 4px 0 #6d28d9; }
+
+    /* =========================================================
+       팝업 모달 (이름/학년 출근부 모달 & 적립금/급여 장부 모달)
+       ========================================================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: var(--bg-card);
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      padding: 18px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .worker-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      background: #141933;
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .chip.selected {
+      background: rgba(52, 211, 153, 0.22);
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+    .reg-grade-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .reg-grade-btn {
+      background: #141933;
+      border: 1.5px solid var(--border);
+      color: var(--text-sub);
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .reg-grade-btn.active {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .name-form { display: flex; gap: 6px; }
+    .name-input {
+      flex: 1;
+      min-width: 0;
+      background: #11152b;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.94rem;
+      font-family: inherit;
+      user-select: text;
+    }
+    .name-input:focus { outline: none; border-color: var(--cyan); }
+    .btn-add-name {
+      background: var(--cyan);
+      color: #082f49;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .ledger-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-panel);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .btn-reset {
+      background: rgba(251, 113, 133, 0.22);
+      border: 1px solid var(--ruby);
+      color: #fecdd3;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- 숨겨진 배경 이미지 파일 선택기 (미리보기 창에서 직접 일러스트 불러오기용) -->
+    <input type="file" id="bgFileInput" accept="image/*" style="display:none;" />
+
+    <!-- 1. 메인 16:9 배경 일러스트 화면 (첫 화면) -->
+    <section class="screen active" id="startScreen">
+      <div class="hero-stage-wrapper">
+        <!-- GitHub 배포 시 같은 폴더의 bg_factory.png를 우선 로드하고, 미리보기에서 파일 선택 시 즉시 교체 -->
+        <img
+          id="heroBgImg"
+          src="bg_factory.png"
+          alt="수학 알바 대작전 메인 배경"
+          class="hero-bg-img"
+        />
+
+        <!-- bg_factory.png가 없는 로컬 미리보기 초기 상태용 내장 일러스트 -->
+        <svg id="heroFallbackSvg" class="hero-fallback-svg" viewBox="0 0 960 540" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="fbSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="62%" stop-color="#bae6fd"/>
+              <stop offset="100%" stop-color="#fef3c7"/>
+            </linearGradient>
+            <linearGradient id="fbBelt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+          </defs>
+          <rect width="960" height="540" fill="url(#fbSky)"/>
+          <circle cx="140" cy="80" r="35" fill="#fff" opacity="0.85"/>
+          <circle cx="175" cy="75" r="42" fill="#fff" opacity="0.85"/>
+          <circle cx="810" cy="75" r="36" fill="#fff" opacity="0.85"/>
+          <circle cx="848" cy="70" r="42" fill="#fff" opacity="0.85"/>
+          <rect x="0" y="345" width="960" height="195" fill="#fde68a"/>
+          <!-- 왼쪽 빵집 -->
+          <rect x="20" y="140" width="240" height="240" rx="14" fill="#78350f"/>
+          <path d="M12 145 L268 145 L254 182 L26 182 Z" fill="#ef4444"/>
+          <rect x="165" y="205" width="95" height="75" rx="10" fill="rgba(14,116,144,0.9)" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="212" y="229" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">300</text>
+          <text x="212" y="249" text-anchor="middle" fill="#fde047" font-size="15" font-weight="900">+ 450</text>
+          <text x="212" y="271" text-anchor="middle" fill="#6ee7b7" font-size="16" font-weight="900">750</text>
+          <!-- 오른쪽 공작소 -->
+          <rect x="700" y="135" width="240" height="245" rx="14" fill="#334155"/>
+          <rect x="785" y="235" width="130" height="65" rx="10" fill="rgba(14,116,144,0.9)" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="850" y="275" text-anchor="middle" fill="#fff" font-size="22" font-weight="900">5 × 3 = ?</text>
+          <!-- 중앙 타이틀 -->
+          <g transform="translate(480, 108)">
+            <text x="0" y="0" text-anchor="middle" font-size="54" font-weight="900" stroke="#1e1b4b" stroke-width="10" stroke-linejoin="round" fill="#1e1b4b">수학 알바</text>
+            <text x="0" y="0" text-anchor="middle" font-size="54" font-weight="900" fill="#fde047">수학 알바</text>
+            <text x="0" y="58" text-anchor="middle" font-size="56" font-weight="900" stroke="#1e1b4b" stroke-width="10" stroke-linejoin="round" fill="#1e1b4b">대작전!</text>
+            <text x="0" y="58" text-anchor="middle" font-size="56" font-weight="900" fill="#4ade80">대작전!</text>
+            <rect x="-86" y="72" width="172" height="26" rx="13" fill="#1e1b4b" stroke="#fbbf24" stroke-width="2"/>
+            <text x="0" y="90" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">MATH QUEST!</text>
+          </g>
+          <!-- 하단 컨베이어 벨트 및 4개 상자 (left: 11%..90%, bottom: 3%, height: 34% 위치에 정확히 정렬) -->
+          <rect x="65" y="458" width="830" height="58" rx="22" fill="url(#fbBelt)" stroke="#94a3b8" stroke-width="3"/>
+          <g transform="translate(106, 345)">
+            <rect x="0" y="14" width="175" height="122" rx="16" fill="#d97706" stroke="#fef08a" stroke-width="3"/>
+            <rect x="14" y="34" width="147" height="36" rx="8" fill="#fef3c7"/>
+            <text x="87" y="60" text-anchor="middle" fill="#78350f" font-size="24" font-weight="900">3학년</text>
+            <rect x="20" y="76" width="135" height="22" rx="6" fill="#ef4444"/>
+            <text x="87" y="91" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">보석 포장</text>
+          </g>
+          <g transform="translate(296, 345)">
+            <rect x="0" y="14" width="175" height="122" rx="16" fill="#d97706" stroke="#fef08a" stroke-width="3"/>
+            <rect x="14" y="34" width="147" height="36" rx="8" fill="#fef3c7"/>
+            <text x="87" y="60" text-anchor="middle" fill="#78350f" font-size="24" font-weight="900">4학년</text>
+            <rect x="20" y="76" width="135" height="22" rx="6" fill="#2563eb"/>
+            <text x="87" y="91" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">사파이어 세공</text>
+          </g>
+          <g transform="translate(486, 345)">
+            <rect x="0" y="14" width="175" height="122" rx="16" fill="#d97706" stroke="#fef08a" stroke-width="3"/>
+            <rect x="14" y="34" width="147" height="36" rx="8" fill="#fef3c7"/>
+            <text x="87" y="60" text-anchor="middle" fill="#78350f" font-size="24" font-weight="900">5학년</text>
+            <rect x="20" y="76" width="135" height="22" rx="6" fill="#059669"/>
+            <text x="87" y="91" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">에메랄드 세공</text>
+          </g>
+          <g transform="translate(676, 345)">
+            <rect x="0" y="14" width="175" height="122" rx="16" fill="#d97706" stroke="#fef08a" stroke-width="3"/>
+            <rect x="14" y="34" width="147" height="36" rx="8" fill="#fef3c7"/>
+            <text x="87" y="60" text-anchor="middle" fill="#78350f" font-size="24" font-weight="900">6학년</text>
+            <rect x="20" y="76" width="135" height="22" rx="6" fill="#0284c7"/>
+            <text x="87" y="91" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">다이아 가공</text>
+          </g>
+        </svg>
+
+        <!-- 왼쪽/오른쪽 상단 모서리 오버레이 HUD (중앙 타이틀 보존) -->
+        <div class="hero-top-hud">
+          <div class="hud-group">
+            <button type="button" class="hud-pill-btn worker" id="openCheckinTopBtn">
+              <span id="topWorkerSummary">👷 체험학생(3학년) · 0원</span>
+            </button>
+            <button type="button" class="hud-pill-btn" id="openCheckinEditBtn">✏️ 이름/학년</button>
+            <button type="button" class="hud-pill-btn bg-upload" id="uploadBgBtn">🖼️ 배경 그림 넣기</button>
+          </div>
+
+          <div class="hud-group right">
+            <button type="button" class="hud-pill-btn shop" id="openShopTopBtn">🎨 아바타 꾸미기</button>
+            <button type="button" class="hud-pill-btn ledger" id="openLedgerTopBtn">🧾 적립금 보기</button>
+            <a href="index.html" class="btn-link hud-pill-btn lobby">🏠 로비</a>
+          </div>
+        </div>
+
+        <!-- 그림 속 컨베이어 벨트 4개 학년 상자 정밀 터치 핫스팟 -->
+        <div class="crate-hotspots-layer">
+          <button type="button" class="crate-hotspot" data-grade="3" aria-label="3학년 보석 포장 입장">
+            <span class="hotspot-wage-badge" id="payTag3">내 학년 100원</span>
+          </button>
+          <button type="button" class="crate-hotspot" data-grade="4" aria-label="4학년 사파이어 세공 입장">
+            <span class="hotspot-wage-badge" id="payTag4">도전 100원</span>
+          </button>
+          <button type="button" class="crate-hotspot" data-grade="5" aria-label="5학년 에메랄드 세공 입장">
+            <span class="hotspot-wage-badge" id="payTag5">도전 100원</span>
+          </button>
+          <button type="button" class="crate-hotspot" data-grade="6" aria-label="6학년 다이아 가공 입장">
+            <span class="hotspot-wage-badge" id="payTag6">도전 100원</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 16:9 일러스트 바로 아래 내 작업반장 아바타 & 빠른 출근/학생 전환 바 -->
+      <div class="bottom-dock-strip">
+        <div class="dock-top-row">
+          <div class="dock-avatar-group">
+            <div class="dock-avatar-frame" id="hubAvatarPreview"></div>
+            <div>
+              <div class="dock-worker-name" id="dockWorkerName">👷 체험학생 (본인 3학년)</div>
+              <div class="dock-worker-desc">
+                그림 속 <strong>3·4·5·6학년 상자</strong>를 터치해 출근하세요!<br />
+                내 학년 20문제 만점 <strong>100원</strong> · 아래 학년 복습 <strong>50원</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="dock-quick-actions">
+            <button type="button" class="dock-btn checkin" id="openCheckinBottomBtn">✏️ 이름·학년 등록</button>
+            <button type="button" class="dock-btn wardrobe" id="openShopBottomBtn">🎨 번 돈으로 아바타 꾸미기</button>
+          </div>
+        </div>
+
+        <div class="quick-switcher-row">
+          <span style="font-size:0.76rem; color:var(--text-sub); font-weight:800;">빠른 출근:</span>
+          <div class="worker-chips" id="quickWorkersBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 학년별 송송수학 연산 단계 선택 화면 -->
+    <section class="screen" id="stageSelectScreen">
+      <div class="sub-top-bar">
+        <div class="sub-worker-pill" id="stageWorkerPill">👷 체험학생(3학년) · 0원</div>
+        <div style="display:flex; gap:5px;">
+          <button type="button" class="mini-btn" id="backToFactoryBtn">🏢 첫 화면</button>
+          <button type="button" class="mini-btn shop" id="stageShopBtn">🎨 꾸미기</button>
+          <button type="button" class="mini-btn ledger" id="stageLedgerBtn">🧾 적립금</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stage-menu-header">
+          <div>
+            <h2 style="margin:0; font-size:1.2rem; color:var(--gold);" id="stageMenuTitle">💎 3학년 송송수학 연산 단계</h2>
+            <div style="font-size:0.82rem; color:var(--text-sub); margin-top:3px;" id="stageMenuSub">단계를 고르면 해당 연산 20문항이 출제됩니다.</div>
+          </div>
+          <button type="button" class="mini-btn" id="backToFactoryBtn2">← 돌아가기</button>
+        </div>
+        <div class="stage-list" id="stageListContainer"></div>
+      </div>
+    </section>
+
+    <!-- 3. 아바타 꾸미기 상점 -->
+    <section class="screen" id="shopScreen">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0; font-size:1.18rem; color:var(--gold);">🎨 작업반장 아바타 상점</h2>
+          <button type="button" class="mini-btn" id="backFromShopBtn">← 첫 화면으로</button>
+        </div>
+
+        <div class="shop-top-preview">
+          <div class="shop-avatar-box" id="shopAvatarPreview"></div>
+          <div>
+            <div class="shop-wallet-pill" id="shopWalletDisplay">보유: 0원</div>
+            <div style="font-size:0.84rem; color:var(--text-sub); line-height:1.45;" id="shopStatusText">
+              아르바이트로 모은 돈으로 캐릭터·모자·작업복·보조 펫을 꾸며보세요!
+            </div>
+          </div>
+        </div>
+
+        <div class="cat-tabs">
+          <button type="button" class="cat-btn active" data-cat="base">🧑 캐릭터</button>
+          <button type="button" class="cat-btn" data-cat="hat">🧢 모자</button>
+          <button type="button" class="cat-btn" data-cat="outfit">👕 작업복</button>
+          <button type="button" class="cat-btn" data-cat="pet">🧚 보조 펫</button>
+        </div>
+
+        <div class="items-grid" id="shopItemsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 4. 보석 포장 작업 화면 (20문항 & 대형 아바타 작업 무대) -->
+    <section class="screen" id="gameScreen">
+      <div class="progress-header">
+        <div class="progress-meta">
+          <span id="workplaceLabel">💎 3학년 1단계</span>
+          <span id="progressLabel">1 / 20 · ⭐ 0개</span>
+          <button type="button" class="mini-btn" id="quitShiftBtn">🏢 첫 화면</button>
+        </div>
+        <div class="track">
+          <div class="track-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="live-work-stage">
+          <div class="stage-top-bar">
+            <span class="topic-pill" id="topicBadge">오늘의 작업</span>
+            <span class="wage-pill" id="liveWageBadge">만점 보수: 100원</span>
+          </div>
+
+          <div class="avatar-work-arena">
+            <div class="big-worker-actor" id="workAvatarPreview"></div>
+            <div class="conveyor-box-actor" id="liveCrateActor">
+              <div style="font-size:1.7rem;" id="crateGemIcon">💎</div>
+              <div class="box-stamp-label" id="crateStampText">포장 중</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-card">
+          <div class="story-text" id="orderStory"></div>
+          <div class="math-board" id="problemMath"></div>
+        </div>
+
+        <div class="options-grid" id="choicesGrid"></div>
+
+        <div class="feedback" id="feedbackBox"></div>
+        <button type="button" class="next-btn" id="nextBtn">다음 상자 포장하기 📦</button>
+      </div>
+    </section>
+
+    <!-- 5. 퇴근 & 급여 정산 화면 -->
+    <section class="screen" id="resultScreen">
+      <div class="card" style="text-align:center;">
+        <div class="honor-avatar-card" id="resultAvatarPreview"></div>
+        <h2 id="resultHeadline" style="margin:4px 0; font-size:1.35rem; color:var(--gold);">출고 완료!</h2>
+        <p id="resultSubtext" style="margin:0; font-size:0.88rem; color:var(--text-sub);"></p>
+
+        <div class="payslip-box">
+          <div class="slip-row">
+            <span>근무자 (본인 학년)</span>
+            <strong id="slipName">-</strong>
+          </div>
+          <div class="slip-row">
+            <span>수행한 연산 단계</span>
+            <strong id="slipZone">-</strong>
+          </div>
+          <div class="slip-row">
+            <span>무결점 정확도 (20문항)</span>
+            <strong id="slipAccuracy">20 / 20</strong>
+          </div>
+          <div class="slip-row">
+            <span>오늘 일당</span>
+            <strong id="slipEarned">+100원</strong>
+          </div>
+          <div class="slip-row">
+            <span>사용 가능 잔액</span>
+            <span id="slipTotal">100원</span>
+          </div>
+        </div>
+
+        <div id="sheetSyncStatus" style="font-size:0.82rem; color:var(--mint); margin-bottom:12px; font-weight:700;"></div>
+
+        <div class="end-btns">
+          <button type="button" class="btn-full btn-purple" id="resultOpenShopBtn">🎨 번 돈으로 아바타 꾸미기</button>
+          <button type="button" class="btn-full btn-mint" id="workAgainBtn">🎲 같은 단계 새 숫자로 한 번 더!</button>
+          <button type="button" class="mini-btn" style="justify-content:center; padding:13px; font-size:0.96rem;" id="resultBackHomeBtn">🏢 첫 화면으로 돌아가기</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 이름 및 본인 학년 출근부 팝업 모달 -->
+  <div class="modal-bg" id="checkinModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; color:var(--gold); font-size:1.15rem;">👷 출근부 · 이름 및 본인 학년 선택</h3>
+        <button type="button" class="mini-btn" id="closeCheckinBtn">완료 ✕</button>
+      </div>
+
+      <div style="font-size:0.84rem; color:var(--text-sub); margin-bottom:8px;">
+        1️⃣ 등록된 이름을 터치해 바로 출근하세요:
+      </div>
+      <div class="worker-chips" id="savedWorkersList" style="margin-bottom:12px;"></div>
+
+      <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:6px;">
+        <div style="font-size:0.84rem; color:var(--cyan); font-weight:800; margin-bottom:8px;">
+          2️⃣ 새 이름 등록 또는 본인 학년 변경 (내 학년 100원 / 아래 학년 50원):
+        </div>
+        <div class="reg-grade-row" id="regGradeButtons">
+          <button type="button" class="reg-grade-btn active" data-reg-grade="3">본인 3학년</button>
+          <button type="button" class="reg-grade-btn" data-reg-grade="4">본인 4학년</button>
+          <button type="button" class="reg-grade-btn" data-reg-grade="5">본인 5학년</button>
+          <button type="button" class="reg-grade-btn" data-reg-grade="6">본인 6학년</button>
+        </div>
+        <div class="name-form">
+          <input type="text" id="workerNameInput" class="name-input" placeholder="이름 입력 (예: 김민준)" maxlength="10" />
+          <button type="button" class="btn-add-name" id="registerWorkerBtn">출근 등록</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 아이들 적립금 보기 & 선생님 급여 장부 모달 -->
+  <div class="modal-bg" id="ledgerModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--gold); font-size:1.14rem;">🧾 아이들 적립금 & 급여 장부</h3>
+        <button type="button" class="mini-btn" id="closeLedgerBtn">닫기 ✕</button>
+      </div>
+      <div style="background:#11152b; border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px; margin-bottom:12px;">
+        <div style="font-size:0.8rem; font-weight:800; color:#38bdf8; margin-bottom:5px;">☁️ 구글 스프레드시트 URL 연결 (선택)</div>
+        <div style="display:flex; gap:5px;">
+          <input type="text" id="sheetUrlInput" class="name-input" style="font-size:0.8rem; padding:7px 9px;" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button type="button" class="btn-add-name" id="saveSheetUrlBtn" style="padding:7px 10px; font-size:0.8rem;">저장</button>
+        </div>
+      </div>
+      <div id="ledgerListContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_GOOGLE_SCRIPT_URL = "";
+      const STORAGE_KEY = "songsong_math_quest_v7";
+      const BG_STORAGE_KEY = "songsong_math_quest_custom_bg_v1";
+      const TOTAL_Q = 20;
+
+      /* 송송수학 학년별 연산 단계 정의 */
+      const GRADE_STAGES = {
+        3: [
+          { id: "3-1", title: "1단계 · 세 자리 수의 덧셈과 뺄셈", desc: "받아올림·받아내림이 있는 세 자리 수 계산", example: "예: 458 + 276, 612 - 245" },
+          { id: "3-2", title: "2단계 · (두 자리 수) × (한 자리 수)", desc: "올림이 있는 곱셈으로 보석 상자 포장하기", example: "예: 37 × 6 = 222" },
+          { id: "3-3", title: "3단계 · 나머지가 있는 나눗셈", desc: "상자에 똑같이 나누어 담고 남는 개수 구하기", example: "예: 38 ÷ 5 → 7상자, 나머지 3개" },
+          { id: "3-4", title: "4단계 · 세 자리 수 ÷ 한 자리 수 (몫에 0 있음)", desc: "십의 자리·일의 자리에 0이 들어가는 나눗셈", example: "예: 714 ÷ 7 = 102, 624 ÷ 3 = 208" },
+          { id: "3-5", title: "5단계 · 대분수와 가분수 바꾸기", desc: "대분수를 가분수로, 가분수를 대분수로 고치기", example: "예: 2 3/5 = 13/5, 11/4 = 2 3/4" },
+          { id: "3-6", title: "6단계 · 전체의 분수만큼 구하기", desc: "묶음 전체 개수의 분수만큼은 몇 개인지 구하기", example: "예: 15개의 2/5는 6개" }
+        ],
+        4: [
+          { id: "4-1", title: "1단계 · (세 자리 수) × (두 자리 수)", desc: "대형 보석 컨테이너 선적 수량 계산", example: "예: 245 × 18" },
+          { id: "4-2", title: "2단계 · 세 자리 수 ÷ 한 자리 수 심화 (몫에 0)", desc: "몫에 0이 들어가고 나머지가 있는 나눗셈", example: "예: 827 ÷ 4 → 몫 206, 나머지 3" },
+          { id: "4-3", title: "3단계 · (세 자리 수) ÷ (두 자리 수)", desc: "두 자리 수로 나누어 몫과 나머지 구하기", example: "예: 348 ÷ 16 → 몫 21, 나머지 12" },
+          { id: "4-4", title: "4단계 · 분모가 같은 분수의 덧셈·뺄셈", desc: "진분수와 대분수의 덧셈과 뺄셈", example: "예: 3/7 + 2/7 = 5/7" },
+          { id: "4-5", title: "5단계 · 소수 두 자리 수의 덧셈·뺄셈", desc: "소수점 자리를 맞추어 정밀 무게 계산하기", example: "예: 2.45 + 1.38 = 3.83" }
+        ],
+        5: [
+          { id: "5-1", title: "1단계 · 자연수의 혼합 계산", desc: "덧셈·뺄셈·곱셈·나눗셈과 괄호가 섞인 식", example: "예: 45 - 6 × 4 = 21" },
+          { id: "5-2", title: "2단계 · 분모가 다른 분수의 덧셈·뺄셈", desc: "통분하여 분모가 다른 분수 계산하기", example: "예: 1/2 + 1/3 = 5/6" },
+          { id: "5-3", title: "3단계 · (분수) × (자연수)", desc: "분수에 자연수를 곱해 기약분수로 나타내기", example: "예: 3/8 × 4 = 1 1/2" },
+          { id: "5-4", title: "4단계 · (진분수) × (진분수)", desc: "분모는 분모끼리, 분자는 분자끼리 곱하기", example: "예: 2/3 × 3/4 = 1/2" },
+          { id: "5-5", title: "5단계 · (대분수) × (대분수)", desc: "대분수를 가분수로 고쳐서 곱셈하기", example: "예: 1 1/2 × 1 1/3 = 2" },
+          { id: "5-6", title: "6단계 · 소수의 곱셈", desc: "소수점 아래 자릿수를 정확히 맞추어 곱하기", example: "예: 1.4 × 0.6 = 0.84" }
+        ],
+        6: [
+          { id: "6-1", title: "1단계 · (분수) ÷ (자연수)", desc: "분수의 나눗셈을 곱셈으로 바꾸어 계산", example: "예: 3/4 ÷ 3 = 1/4" },
+          { id: "6-2", title: "2단계 · (분수) ÷ (분수)", desc: "분모가 같거나 다른 분수끼리 나누기", example: "예: 2/3 ÷ 1/6 = 4" },
+          { id: "6-3", title: "3단계 · 소수의 나눗셈", desc: "소수점을 옮겨 자연수의 나눗셈으로 계산", example: "예: 4.8 ÷ 0.6 = 8" },
+          { id: "6-4", title: "4단계 · 비와 비율 (백분율 할인 계산)", desc: "할인율과 백분율을 적용한 수출 가격 정산", example: "예: 6,000원의 20% 할인 = 4,800원" }
+        ]
+      };
+
+      const SHOP_CATALOG = {
+        base: [
+          { id: "boy", name: "씩씩한 소년", price: 0, icon: "👦" },
+          { id: "girl", name: "명랑한 소녀", price: 0, icon: "👧" },
+          { id: "forest", name: "숲속 정령", price: 200, icon: "🧝" },
+          { id: "robot", name: "보석 AI 로봇", price: 300, icon: "🤖" }
+        ],
+        hat: [
+          { id: "cap_yellow", name: "노란 작업모", price: 0, icon: "🧢" },
+          { id: "bunny", name: "하얀 토끼귀", price: 100, icon: "🐰" },
+          { id: "wizard", name: "별빛 마법모", price: 200, icon: "🧙" },
+          { id: "crown", name: "황금 왕관", price: 300, icon: "👑" },
+          { id: "helmet", name: "우주 헬멧", price: 400, icon: "🪐" }
+        ],
+        outfit: [
+          { id: "overalls_blue", name: "파랑 멜빵복", price: 0, icon: "👖" },
+          { id: "emerald_suit", name: "에메랄드 복장", price: 100, icon: "💚" },
+          { id: "ruby_cape", name: "루비 망토", price: 200, icon: "🦸" },
+          { id: "gold_armor", name: "황금 수트", price: 300, icon: "✨" }
+        ],
+        pet: [
+          { id: "none", name: "혼자 일하기", price: 0, icon: "➖" },
+          { id: "fairy", name: "날개 요정", price: 100, icon: "🧚" },
+          { id: "drone", name: "미니 드론", price: 200, icon: "🛸" },
+          { id: "puppy", name: "보석 강아지", price: 300, icon: "🐶" },
+          { id: "dragon", name: "아기 황금용", price: 400, icon: "🐲" }
+        ]
+      };
+
+      /* 배경 그림 로드 & 사용자 업로드 관리 */
+      const heroBgImg = document.getElementById("heroBgImg");
+      const heroFallbackSvg = document.getElementById("heroFallbackSvg");
+      const bgFileInput = document.getElementById("bgFileInput");
+
+      heroBgImg.addEventListener("error", () => {
+        heroBgImg.style.display = "none";
+        heroFallbackSvg.style.display = "block";
+      });
+
+      heroBgImg.addEventListener("load", () => {
+        heroBgImg.style.display = "block";
+        heroFallbackSvg.style.display = "none";
+      });
+
+      function initBackgroundImage() {
+        try {
+          const savedDataUrl = localStorage.getItem(BG_STORAGE_KEY);
+          if (savedDataUrl) {
+            heroBgImg.src = savedDataUrl;
+            return;
+          }
+        } catch (e) {}
+        heroBgImg.src = "bg_factory.png";
+      }
+
+      document.getElementById("uploadBgBtn").addEventListener("click", () => {
+        bgFileInput.click();
+      });
+
+      bgFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        // 2.5MB 이하일 경우 localStorage에 영구 저장, 초과 시 현재 세션용 ObjectURL 사용
+        if (file.size <= 2.5 * 1024 * 1024) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const dataUrl = ev.target.result;
+            heroBgImg.src = dataUrl;
+            try {
+              localStorage.setItem(BG_STORAGE_KEY, dataUrl);
+            } catch (err) {}
+          };
+          reader.readAsDataURL(file);
+        } else {
+          const objUrl = URL.createObjectURL(file);
+          heroBgImg.src = objUrl;
+        }
+        bgFileInput.value = "";
+      });
+
+      /* 대분수 및 일반 분수를 가로선이 있는 세로 분수 HTML로 변환 */
+      function formatFractionsHTML(text) {
+        let str = String(text);
+        str = str.replace(/(\d+)\s+(\d+)\/(\d+)/g, function (_, whole, num, den) {
+          return `<span class="mixed-frac"><span class="mixed-whole">${whole}</span><span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span></span>`;
+        });
+        str = str.replace(/(\d+)\/(\d+)/g, function (_, num, den) {
+          return `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+        });
+        return str;
+      }
+
+      function createDefaultWorker(grade = 3) {
+        return {
+          grade: Number(grade) || 3,
+          balance: 0,
+          totalEarned: 0,
+          spent: 0,
+          owned: ["boy", "girl", "cap_yellow", "overalls_blue", "none"],
+          equipped: { base: "boy", hat: "cap_yellow", outfit: "overalls_blue", pet: "none" }
+        };
+      }
+
+      let state = loadState();
+      let selectedRegGrade = 3;
+      let currentShopCat = "base";
+      let playingGrade = 3;
+      let currentStageObj = GRADE_STAGES[3][0];
+      let questions = [];
+      let qIndex = 0;
+      let firstTryCount = 0;
+      let missedCurrent = false;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.workers === "object") return parsed;
+          }
+        } catch (e) {}
+        return {
+          currentWorker: "체험학생",
+          sheetUrl: DEFAULT_GOOGLE_SCRIPT_URL,
+          workers: { "체험학생": createDefaultWorker(3) }
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getWorker() {
+        if (!state.workers[state.currentWorker]) {
+          state.workers[state.currentWorker] = createDefaultWorker(3);
+        }
+        const w = state.workers[state.currentWorker];
+        if (!w.grade) w.grade = 3;
+        if (!w.owned) w.owned = ["boy", "girl", "cap_yellow", "overalls_blue", "none"];
+        if (!w.equipped) w.equipped = { base: "boy", hat: "cap_yellow", outfit: "overalls_blue", pet: "none" };
+        return w;
+      }
+
+      function getPotentialWage(workerGrade, zoneGrade) {
+        return Number(zoneGrade) < Number(workerGrade) ? 50 : 100;
+      }
+
+      function playSound(ok) {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          if (ok) {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+            osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+            osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16);
+            gain.gain.setValueAtTime(0.13, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.35);
+          } else {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(200, ctx.currentTime);
+            osc.frequency.setValueAtTime(165, ctx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.11, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.28);
+          }
+        } catch (e) {}
+      }
+
+      function renderAvatarSVG(equipped, mood = "happy") {
+        const eq = equipped || { base: "boy", hat: "cap_yellow", outfit: "overalls_blue", pet: "none" };
+        let shirtColor = "#facc15";
+        let overallColor = "#2563eb";
+        let capeSVG = "";
+
+        if (eq.outfit === "emerald_suit") {
+          shirtColor = "#a7f3d0";
+          overallColor = "#059669";
+        } else if (eq.outfit === "ruby_cape") {
+          shirtColor = "#fda4af";
+          overallColor = "#be123c";
+          capeSVG = `<path d="M52 108 L35 162 L145 162 L128 108 Z" fill="#e11d48" opacity="0.92"/>`;
+        } else if (eq.outfit === "gold_armor") {
+          shirtColor = "#fef08a";
+          overallColor = "#d97706";
+        }
+
+        let faceFill = "#fde68a";
+        let hairSVG = "";
+        if (eq.base === "boy") {
+          hairSVG = `<path d="M56 76 C56 44, 124 44, 124 76 C115 62, 65 62, 56 76 Z" fill="#451a03"/>`;
+        } else if (eq.base === "girl") {
+          hairSVG = `
+            <circle cx="48" cy="84" r="14" fill="#78350f"/>
+            <circle cx="132" cy="84" r="14" fill="#78350f"/>
+            <path d="M56 76 C56 44, 124 44, 124 76 C110 60, 70 60, 56 76 Z" fill="#78350f"/>
+          `;
+        } else if (eq.base === "forest") {
+          faceFill = "#fef3c7";
+          hairSVG = `
+            <polygon points="44,78 58,70 58,88" fill="#fde68a"/>
+            <polygon points="136,78 122,70 122,88" fill="#fde68a"/>
+            <path d="M56 76 C56 44, 124 44, 124 76 Z" fill="#15803d"/>
+          `;
+        } else if (eq.base === "robot") {
+          faceFill = "#cbd5e1";
+          hairSVG = `<rect x="86" y="34" width="8" height="14" rx="4" fill="#38bdf8"/><circle cx="90" cy="32" r="6" fill="#fbbf24"/>`;
+        }
+
+        let hatSVG = "";
+        if (eq.hat === "cap_yellow") {
+          hatSVG = `<path d="M58 62 C58 38, 122 38, 122 62 Z" fill="#fbbf24"/><rect x="54" y="58" width="76" height="8" rx="4" fill="#f59e0b"/>`;
+        } else if (eq.hat === "bunny") {
+          hatSVG = `<ellipse cx="74" cy="34" rx="9" ry="24" fill="#ffffff" stroke="#f472b6" stroke-width="3"/><ellipse cx="106" cy="34" rx="9" ry="24" fill="#ffffff" stroke="#f472b6" stroke-width="3"/>`;
+        } else if (eq.hat === "wizard") {
+          hatSVG = `<polygon points="90,12 56,60 124,60" fill="#6d28d9"/><ellipse cx="90" cy="60" rx="44" ry="7" fill="#5b21b6"/><text x="83" y="46" font-size="14" fill="#fde047">★</text>`;
+        } else if (eq.hat === "crown") {
+          hatSVG = `<polygon points="62,58 68,34 80,48 90,30 100,48 112,34 118,58" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>`;
+        } else if (eq.hat === "helmet") {
+          hatSVG = `<circle cx="90" cy="78" r="44" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="3"/>`;
+        }
+
+        let petSVG = "";
+        if (eq.pet === "fairy") {
+          petSVG = `<g transform="translate(132, 34)"><ellipse cx="10" cy="14" rx="10" ry="6" fill="#bae6fd"/><circle cx="16" cy="14" r="9" fill="#fde68a"/><text x="11" y="18" font-size="10">😊</text></g>`;
+        } else if (eq.pet === "drone") {
+          petSVG = `<g transform="translate(128, 30)"><rect x="4" y="12" width="26" height="14" rx="7" fill="#38bdf8"/><line x1="2" y1="8" x2="32" y2="8" stroke="#fbbf24" stroke-width="3"/><circle cx="17" cy="19" r="3" fill="#0f172a"/></g>`;
+        } else if (eq.pet === "puppy") {
+          petSVG = `<g transform="translate(130, 118)"><circle cx="18" cy="18" r="15" fill="#d97706"/><circle cx="8" cy="12" r="6" fill="#92400e"/><circle cx="28" cy="12" r="6" fill="#92400e"/><circle cx="14" cy="16" r="2" fill="#000"/><circle cx="22" cy="16" r="2" fill="#000"/><ellipse cx="18" cy="21" rx="4" ry="3" fill="#000"/></g>`;
+        } else if (eq.pet === "dragon") {
+          petSVG = `<g transform="translate(128, 114)"><circle cx="20" cy="20" r="16" fill="#10b981"/><polygon points="12,6 16,0 20,6" fill="#fbbf24"/><polygon points="22,6 26,0 30,6" fill="#fbbf24"/><circle cx="15" cy="18" r="2.5" fill="#000"/><circle cx="25" cy="18" r="2.5" fill="#000"/></g>`;
+        }
+
+        const mouthSVG = mood === "wow"
+          ? `<circle cx="90" cy="94" r="5" fill="#be123c"/>`
+          : `<path d="M81 91 Q90 100 99 91" stroke="#78350f" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+
+        return `
+          <svg viewBox="0 0 180 175" width="100%" height="100%">
+            ${capeSVG}
+            <rect x="62" y="108" width="56" height="48" rx="14" fill="${shirtColor}"/>
+            <rect x="66" y="118" width="48" height="38" rx="10" fill="${overallColor}"/>
+            <rect x="70" y="108" width="8" height="16" fill="${overallColor}"/>
+            <rect x="102" y="108" width="8" height="16" fill="${overallColor}"/>
+            <circle cx="74" cy="122" r="3" fill="#fbbf24"/>
+            <circle cx="106" cy="122" r="3" fill="#fbbf24"/>
+            <circle cx="90" cy="80" r="32" fill="${faceFill}"/>
+            ${hairSVG}
+            <circle cx="79" cy="80" r="3.5" fill="#1e293b"/>
+            <circle cx="101" cy="80" r="3.5" fill="#1e293b"/>
+            <circle cx="72" cy="87" r="4" fill="#fb7185" opacity="0.45"/>
+            <circle cx="108" cy="87" r="4" fill="#fb7185" opacity="0.45"/>
+            ${mouthSVG}
+            <rect x="66" y="134" width="48" height="26" rx="6" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+            <polygon points="90,138 97,146 90,154 83,146" fill="#38bdf8"/>
+            <circle cx="64" cy="144" r="7" fill="${faceFill}"/>
+            <circle cx="116" cy="144" r="7" fill="${faceFill}"/>
+            ${hatSVG}
+            ${petSVG}
+          </svg>
+        `;
+      }
+
+      function refreshAllUI(mood = "happy") {
+        const w = getWorker();
+        const svg = renderAvatarSVG(w.equipped, mood);
+        ["hubAvatarPreview", "shopAvatarPreview", "workAvatarPreview", "resultAvatarPreview"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = svg;
+        });
+
+        const summary = `👷 ${state.currentWorker}(${w.grade}학년) · ${w.balance.toLocaleString()}원`;
+        document.getElementById("topWorkerSummary").textContent = summary;
+        document.getElementById("stageWorkerPill").textContent = summary;
+        document.getElementById("dockWorkerName").textContent = `👷 ${state.currentWorker} (본인 ${w.grade}학년)`;
+        document.getElementById("shopWalletDisplay").textContent = `보유: ${w.balance.toLocaleString()}원`;
+
+        [3, 4, 5, 6].forEach((g) => {
+          const wage = getPotentialWage(w.grade, g);
+          const tagEl = document.getElementById(`payTag${g}`);
+          const spotEl = document.querySelector(`.crate-hotspot[data-grade="${g}"]`);
+          if (tagEl) {
+            tagEl.textContent = g === w.grade ? `내 학년 ${wage}원` : (wage === 100 ? `도전 ${wage}원` : `복습 ${wage}원`);
+          }
+          if (spotEl) {
+            spotEl.classList.toggle("my-grade-glow", g === w.grade);
+          }
+        });
+      }
+
+      function showScreen(id) {
+        ["startScreen", "stageSelectScreen", "shopScreen", "gameScreen", "resultScreen"].forEach((s) => {
+          document.getElementById(s).classList.remove("active");
+        });
+        document.getElementById(id).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /* 출근부 & 학년 등록 모달 + 하단 빠른 전환 바 */
+      const checkinModal = document.getElementById("checkinModal");
+
+      function renderWorkersList() {
+        const containers = [
+          document.getElementById("savedWorkersList"),
+          document.getElementById("quickWorkersBar")
+        ];
+        containers.forEach((listEl) => {
+          if (!listEl) return;
+          listEl.innerHTML = "";
+          Object.keys(state.workers).forEach((name) => {
+            const w = state.workers[name];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "chip" + (name === state.currentWorker ? " selected" : "");
+            btn.textContent = `${name}(${w.grade}학년) · ${w.balance.toLocaleString()}원`;
+            btn.addEventListener("click", () => {
+              state.currentWorker = name;
+              selectedRegGrade = Number(w.grade) || 3;
+              document.querySelectorAll(".reg-grade-btn").forEach((b) => {
+                b.classList.toggle("active", Number(b.getAttribute("data-reg-grade")) === selectedRegGrade);
+              });
+              saveState();
+              renderWorkersList();
+              refreshAllUI();
+            });
+            listEl.appendChild(btn);
+          });
+        });
+      }
+
+      function openCheckinModal() {
+        const w = getWorker();
+        selectedRegGrade = Number(w.grade) || 3;
+        document.querySelectorAll(".reg-grade-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.getAttribute("data-reg-grade")) === selectedRegGrade);
+        });
+        renderWorkersList();
+        checkinModal.classList.add("open");
+      }
+
+      document.getElementById("openCheckinTopBtn").addEventListener("click", openCheckinModal);
+      document.getElementById("openCheckinEditBtn").addEventListener("click", openCheckinModal);
+      document.getElementById("openCheckinBottomBtn").addEventListener("click", openCheckinModal);
+      document.getElementById("closeCheckinBtn").addEventListener("click", () => {
+        checkinModal.classList.remove("open");
+      });
+
+      document.querySelectorAll(".reg-grade-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".reg-grade-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedRegGrade = Number(btn.getAttribute("data-reg-grade"));
+          const cur = getWorker();
+          cur.grade = selectedRegGrade;
+          saveState();
+          renderWorkersList();
+          refreshAllUI();
+        });
+      });
+
+      document.getElementById("registerWorkerBtn").addEventListener("click", () => {
+        const input = document.getElementById("workerNameInput");
+        const name = input.value.trim();
+        if (!name) {
+          const cur = getWorker();
+          cur.grade = selectedRegGrade;
+          saveState();
+          renderWorkersList();
+          refreshAllUI();
+          checkinModal.classList.remove("open");
+          return;
+        }
+        if (!state.workers[name]) {
+          state.workers[name] = createDefaultWorker(selectedRegGrade);
+        } else {
+          state.workers[name].grade = selectedRegGrade;
+        }
+        state.currentWorker = name;
+        input.value = "";
+        saveState();
+        renderWorkersList();
+        refreshAllUI();
+        checkinModal.classList.remove("open");
+      });
+
+      /* 그림 속 4개 컨베이어 상자 터치 -> 학년별 송송수학 연산 단계 열기 */
+      function openStageMenuForGrade(grade) {
+        playingGrade = Number(grade);
+        const w = getWorker();
+        const wage = getPotentialWage(w.grade, playingGrade);
+
+        document.getElementById("stageMenuTitle").textContent = `🏭 ${playingGrade}학년 송송수학 연산 단계`;
+        document.getElementById("stageMenuSub").textContent = `선택한 단계만 20문항 출제 · 만점(20/20) 시 ${wage}원 적립`;
+
+        const container = document.getElementById("stageListContainer");
+        container.innerHTML = "";
+        (GRADE_STAGES[playingGrade] || []).forEach((st) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "stage-item-btn";
+          btn.innerHTML = `
+            <div>
+              <span class="stage-num-badge">${playingGrade}학년 연산</span>
+              <div class="stage-name">${st.title}</div>
+              <div class="stage-example">${st.desc} (${st.example})</div>
+            </div>
+            <div style="font-size:1.3rem;">▶</div>
+          `;
+          btn.addEventListener("click", () => startShift(playingGrade, st));
+          container.appendChild(btn);
+        });
+
+        refreshAllUI();
+        showScreen("stageSelectScreen");
+      }
+
+      document.querySelectorAll(".crate-hotspot").forEach((btn) => {
+        btn.addEventListener("click", () => openStageMenuForGrade(btn.getAttribute("data-grade")));
+      });
+
+      document.getElementById("backToFactoryBtn").addEventListener("click", () => {
+        refreshAllUI();
+        showScreen("startScreen");
+      });
+      document.getElementById("backToFactoryBtn2").addEventListener("click", () => {
+        refreshAllUI();
+        showScreen("startScreen");
+      });
+
+      /* 아바타 상점 */
+      function renderShopItems() {
+        const w = getWorker();
+        const grid = document.getElementById("shopItemsGrid");
+        grid.innerHTML = "";
+
+        (SHOP_CATALOG[currentShopCat] || []).forEach((item) => {
+          const isOwned = w.owned.includes(item.id);
+          const isEquipped = w.equipped[currentShopCat] === item.id;
+
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "item-card" + (isEquipped ? " equipped" : "");
+
+          let tagClass = "buy";
+          let tagText = `${item.price}원 구매`;
+          if (isEquipped) {
+            tagClass = "wearing";
+            tagText = "착용 중 ✓";
+          } else if (isOwned) {
+            tagClass = "owned";
+            tagText = "착용하기";
+          }
+
+          card.innerHTML = `
+            <div style="font-size:1.95rem;">${item.icon}</div>
+            <div style="font-size:0.9rem; font-weight:800;">${item.name}</div>
+            <span class="item-badge ${tagClass}">${tagText}</span>
+          `;
+
+          card.addEventListener("click", () => {
+            const statusText = document.getElementById("shopStatusText");
+            if (isOwned) {
+              w.equipped[currentShopCat] = item.id;
+              saveState();
+              refreshAllUI();
+              renderShopItems();
+              statusText.textContent = `✨ '${item.name}' 착용 완료!`;
+              statusText.style.color = "#34d399";
+            } else if (w.balance >= item.price) {
+              playSound(true);
+              w.balance -= item.price;
+              w.spent = (w.spent || 0) + item.price;
+              w.owned.push(item.id);
+              w.equipped[currentShopCat] = item.id;
+              saveState();
+              renderWorkersList();
+              refreshAllUI();
+              renderShopItems();
+              statusText.textContent = `🎉 '${item.name}' 구매 완료! (${item.price}원 사용)`;
+              statusText.style.color = "#fbbf24";
+            } else {
+              playSound(false);
+              statusText.textContent = `💰 ${item.price - w.balance}원 부족해요! 20문항 만점을 받아 모아보세요!`;
+              statusText.style.color = "#fb7185";
+            }
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll(".cat-btn").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".cat-btn").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          currentShopCat = tab.getAttribute("data-cat");
+          renderShopItems();
+        });
+      });
+
+      function openShopScreen() {
+        refreshAllUI();
+        renderShopItems();
+        showScreen("shopScreen");
+      }
+
+      document.getElementById("openShopTopBtn").addEventListener("click", openShopScreen);
+      document.getElementById("openShopBottomBtn").addEventListener("click", openShopScreen);
+      document.getElementById("stageShopBtn").addEventListener("click", openShopScreen);
+      document.getElementById("resultOpenShopBtn").addEventListener("click", openShopScreen);
+      document.getElementById("backFromShopBtn").addEventListener("click", () => {
+        renderWorkersList();
+        refreshAllUI();
+        showScreen("startScreen");
+      });
+
+      /* 수학 유틸리티 */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function gcd(a, b) {
+        a = Math.abs(a);
+        b = Math.abs(b);
+        while (b !== 0) {
+          const t = a % b;
+          a = b;
+          b = t;
+        }
+        return a || 1;
+      }
+
+      function formatSimplifiedFraction(num, den) {
+        const g = gcd(num, den);
+        const n = num / g;
+        const d = den / g;
+        if (d === 1) return `${n}`;
+        if (n > d) {
+          const whole = Math.floor(n / d);
+          const rem = n % d;
+          return rem === 0 ? `${whole}` : `${whole} ${rem}/${d}`;
+        }
+        return `${n}/${d}`;
+      }
+
+      function generateZeroQuotientDiv(withRemainder) {
+        const divisor = randInt(3, 9);
+        const hundredsDigit = randInt(1, Math.floor(9 / divisor));
+        const onesDigit = randInt(1, 9);
+        const zeroInMiddle = Math.random() < 0.78;
+        let quotient, wrongNoZero, wrongShift;
+
+        if (zeroInMiddle) {
+          quotient = hundredsDigit * 100 + onesDigit;
+          wrongNoZero = hundredsDigit * 10 + onesDigit;
+          wrongShift = quotient * 10;
+        } else {
+          const tensDigit = randInt(1, 9);
+          quotient = hundredsDigit * 100 + tensDigit * 10;
+          wrongNoZero = hundredsDigit * 10 + tensDigit;
+          wrongShift = hundredsDigit * 100 + tensDigit;
+        }
+
+        const remainder = withRemainder ? randInt(1, divisor - 1) : 0;
+        const dividend = divisor * quotient + remainder;
+        return { dividend, divisor, quotient, remainder, wrongNoZero, wrongShift };
+      }
+
+      /* 단계별 문제 생성기 */
+      function makeQuestionForStage(stageId) {
+        if (stageId === "3-1") {
+          if (Math.random() < 0.5) {
+            const a = randInt(145, 595);
+            const b = randInt(125, 395);
+            const ans = a + b;
+            return {
+              topic: "3학년 1단계 · 세 자리 수 덧셈",
+              gem: "💎",
+              story: `오전 루비 <strong>${a}개</strong>와 오후 루비 <strong>${b}개</strong>를 합하면 모두 몇 개일까요?`,
+              math: `${a} + ${b} = ?`,
+              answer: `${ans}개`,
+              options: shuffle([`${ans}개`, `${ans - 10}개`, `${ans + 10}개`, `${ans - 100}개`]),
+              explain: `${a} + ${b} = ${ans}개입니다.`
+            };
+          } else {
+            const a = randInt(420, 920);
+            const b = randInt(135, 385);
+            const ans = a - b;
+            return {
+              topic: "3학년 1단계 · 세 자리 수 뺄셈",
+              gem: "💎",
+              story: `창고 루비 <strong>${a}개</strong> 중 <strong>${b}개</strong>를 출고했습니다. 남은 루비는 몇 개일까요?`,
+              math: `${a} - ${b} = ?`,
+              answer: `${ans}개`,
+              options: shuffle([`${ans}개`, `${ans + 10}개`, `${ans - 10}개`, `${ans + 100}개`]),
+              explain: `${a} - ${b} = ${ans}개입니다.`
+            };
+          }
+        }
+
+        if (stageId === "3-2") {
+          const perBox = randInt(14, 49);
+          const boxes = randInt(3, 9);
+          const ans = perBox * boxes;
+          return {
+            topic: "3학년 2단계 · (두 자리 수) × (한 자리 수)",
+            gem: "📦",
+            story: `한 상자에 <strong>${perBox}개씩</strong> 담아 <strong>${boxes}상자</strong>를 포장하면 모두 몇 개일까요?`,
+            math: `${perBox} × ${boxes} = ?`,
+            answer: `${ans}개`,
+            options: shuffle([`${ans}개`, `${ans + boxes}개`, `${ans - 10}개`, `${ans + 10}개`]),
+            explain: `${perBox} × ${boxes} = ${ans}개입니다.`
+          };
+        }
+
+        if (stageId === "3-3") {
+          const divisor = randInt(3, 9);
+          const q = randInt(4, 12);
+          const r = randInt(1, divisor - 1);
+          const total = divisor * q + r;
+          const ans = `${q}상자, 나머지 ${r}개`;
+          return {
+            topic: "3학년 3단계 · 나머지가 있는 나눗셈",
+            gem: "💎",
+            story: `루비 <strong>${total}개</strong>를 한 상자에 <strong>${divisor}개씩</strong> 담으면 몇 상자, 몇 개 남을까요?`,
+            math: `${total} ÷ ${divisor} = ?`,
+            answer: ans,
+            options: shuffle([
+              ans,
+              `${q - 1}상자, 나머지 ${r + 1}개`,
+              `${q + 1}상자, 나머지 ${Math.max(0, r - 1)}개`,
+              `${q}상자, 나머지 ${divisor}개`
+            ]),
+            explain: `${divisor} × ${q} = ${divisor * q}개이고 ${r}개 남습니다.`
+          };
+        }
+
+        if (stageId === "3-4") {
+          const d = generateZeroQuotientDiv(false);
+          const ans = `${d.quotient}상자`;
+          const opts = Array.from(new Set([
+            ans,
+            `${d.wrongNoZero}상자`,
+            `${d.wrongShift}상자`,
+            `${d.quotient + 10}상자`,
+            `${Math.max(10, d.quotient - 10)}상자`
+          ])).slice(0, 4);
+          return {
+            topic: "3학년 4단계 · 세 자리 수 ÷ 한 자리 수 (몫에 0)",
+            gem: "💎",
+            story: `루비 <strong>${d.dividend}개</strong>를 한 상자에 <strong>${d.divisor}개씩</strong> 남김없이 담으면 몇 상자가 될까요?`,
+            math: `${d.dividend} ÷ ${d.divisor} = ?`,
+            answer: ans,
+            options: shuffle(opts),
+            explain: `십의 자리에서 나눌 수 없을 때는 몫에 0을 꼭 써야 합니다! ${d.dividend} ÷ ${d.divisor} = ${d.quotient}상자입니다.`
+          };
+        }
+
+        if (stageId === "3-5") {
+          const den = randInt(3, 8);
+          const whole = randInt(1, 4);
+          const rem = randInt(1, den - 1);
+          const impNum = whole * den + rem;
+          const mixedStr = `${whole} ${rem}/${den}`;
+          const impStr = `${impNum}/${den}`;
+
+          if (Math.random() < 0.5) {
+            const opts = Array.from(new Set([
+              impStr,
+              `${whole + rem}/${den}`,
+              `${whole * den}/${den}`,
+              `${impNum + 1}/${den}`,
+              `${Math.max(2, impNum - 1)}/${den}`
+            ])).slice(0, 4);
+            return {
+              topic: "3학년 5단계 · 대분수를 가분수로 고치기",
+              gem: "💎",
+              story: `보석 무게 ${mixedStr}kg을 가분수로 바르게 나타낸 것을 고르세요.`,
+              math: `${mixedStr} = ?`,
+              answer: impStr,
+              options: shuffle(opts),
+              explain: `자연수 ${whole}은 ${whole * den}/${den}이므로 ${whole * den}/${den} + ${rem}/${den} = ${impStr}입니다.`
+            };
+          } else {
+            const opts = Array.from(new Set([
+              mixedStr,
+              `${whole + 1} ${rem}/${den}`,
+              `${Math.max(1, whole - 1)} ${rem}/${den}`,
+              `${whole} ${Math.min(den - 1, rem + 1)}/${den}`,
+              `${rem} ${whole}/${den}`
+            ])).slice(0, 4);
+            return {
+              topic: "3학년 5단계 · 가분수를 대분수로 고치기",
+              gem: "💎",
+              story: `보석 무게 ${impStr}kg을 대분수로 바르게 나타낸 것을 고르세요.`,
+              math: `${impStr} = ?`,
+              answer: mixedStr,
+              options: shuffle(opts),
+              explain: `${impNum} ÷ ${den} = ${whole} ··· ${rem}이므로 대분수로 나타내면 ${mixedStr}입니다.`
+            };
+          }
+        }
+
+        if (stageId === "3-6") {
+          const den = randInt(3, 8);
+          const groupSize = randInt(2, 6);
+          const total = den * groupSize;
+          const num = randInt(1, den - 1);
+          const ansCount = groupSize * num;
+          const opts = Array.from(new Set([
+            `${ansCount}개`,
+            `${groupSize}개`,
+            `${ansCount + groupSize}개`,
+            `${Math.max(1, ansCount - 1)}개`,
+            `${num * den}개`
+          ])).slice(0, 4);
+          return {
+            topic: "3학년 6단계 · 전체의 분수만큼 구하기",
+            gem: "💎",
+            story: `루비 <strong>${total}개</strong>의 ${num}/${den}만큼을 상자에 담으려고 합니다. 몇 개를 담아야 할까요?`,
+            math: `${total}의 ${num}/${den} = ?`,
+            answer: `${ansCount}개`,
+            options: shuffle(opts),
+            explain: `${total}개를 똑같이 ${den}묶음으로 나누면 한 묶음에 ${groupSize}개씩이고, 그중 ${num}묶음이므로 ${groupSize} × ${num} = ${ansCount}개입니다.`
+          };
+        }
+
+        if (stageId === "4-1") {
+          const a = randInt(115, 360);
+          const b = randInt(12, 34);
+          const ans = a * b;
+          return {
+            topic: "4학년 1단계 · (세 자리 수) × (두 자리 수)",
+            gem: "💠",
+            story: `컨테이너 1대에 사파이어 <strong>${a}개</strong>씩, <strong>${b}대</strong>면 모두 몇 개일까요?`,
+            math: `${a} × ${b} = ?`,
+            answer: `${ans.toLocaleString()}개`,
+            options: shuffle([
+              `${ans.toLocaleString()}개`,
+              `${(ans + a).toLocaleString()}개`,
+              `${(ans - a).toLocaleString()}개`,
+              `${(ans + 100).toLocaleString()}개`
+            ]),
+            explain: `${a} × ${b} = ${ans.toLocaleString()}개입니다.`
+          };
+        }
+
+        if (stageId === "4-2") {
+          const d = generateZeroQuotientDiv(true);
+          const ans = `몫 ${d.quotient}, 나머지 ${d.remainder}`;
+          const opts = Array.from(new Set([
+            ans,
+            `몫 ${d.wrongNoZero}, 나머지 ${d.remainder}`,
+            `몫 ${d.wrongShift}, 나머지 ${d.remainder}`,
+            `몫 ${d.quotient + 1}, 나머지 ${Math.max(0, d.remainder - 1)}`,
+            `몫 ${d.quotient}, 나머지 ${d.remainder + 1}`
+          ])).slice(0, 4);
+          return {
+            topic: "4학년 2단계 · 세 자리 수 ÷ 한 자리 수 (몫에 0 · 나머지)",
+            gem: "💠",
+            story: `사파이어 <strong>${d.dividend}개</strong>를 한 상자에 <strong>${d.divisor}개씩</strong> 담을 때 몫과 나머지는?`,
+            math: `${d.dividend} ÷ ${d.divisor} = ?`,
+            answer: ans,
+            options: shuffle(opts),
+            explain: `${d.divisor} × ${d.quotient} = ${d.divisor * d.quotient}이고 나머지 ${d.remainder}입니다.`
+          };
+        }
+
+        if (stageId === "4-3") {
+          const divisor = randInt(13, 35);
+          const q = randInt(4, 15);
+          const r = randInt(1, divisor - 1);
+          const total = divisor * q + r;
+          const ans = `몫 ${q}, 나머지 ${r}`;
+          return {
+            topic: "4학년 3단계 · (세 자리 수) ÷ (두 자리 수)",
+            gem: "💠",
+            story: `사파이어 <strong>${total}개</strong>를 <strong>${divisor}개씩</strong> 포장할 때 몫과 나머지는?`,
+            math: `${total} ÷ ${divisor} = ?`,
+            answer: ans,
+            options: shuffle([
+              ans,
+              `몫 ${q - 1}, 나머지 ${r + 2}`,
+              `몫 ${q + 1}, 나머지 ${Math.max(0, r - 1)}`,
+              `몫 ${q}, 나머지 ${r + 3}`
+            ]),
+            explain: `${divisor} × ${q} = ${divisor * q}이고 나머지 ${r}입니다.`
+          };
+        }
+
+        if (stageId === "4-4") {
+          const den = [5, 7, 8, 9, 11][randInt(0, 4)];
+          const a = randInt(1, den - 2);
+          const b = randInt(1, den - a);
+          const ans = `${a + b}/${den}`;
+          return {
+            topic: "4학년 4단계 · 분모가 같은 분수의 덧셈",
+            gem: "💠",
+            story: `사파이어 가루 ${a}/${den}g과 ${b}/${den}g을 합하면 모두 몇 g일까요?`,
+            math: `${a}/${den} + ${b}/${den} = ?`,
+            answer: `${ans}g`,
+            options: shuffle([
+              `${ans}g`,
+              `${a + b}/${den * 2}g`,
+              `${Math.max(1, a + b - 1)}/${den}g`,
+              `${a + b + 1}/${den + 1}g`
+            ]),
+            explain: `분모는 그대로 두고 분자끼리 더하면 ${ans}g입니다.`
+          };
+        }
+
+        if (stageId === "4-5") {
+          const aInt = randInt(125, 480);
+          const bInt = randInt(115, 360);
+          const ans = ((aInt + bInt) / 100).toFixed(2);
+          return {
+            topic: "4학년 5단계 · 소수 두 자리 수의 덧셈",
+            gem: "💠",
+            story: `사파이어 두 묶음 <strong>${(aInt / 100).toFixed(2)}kg</strong>과 <strong>${(bInt / 100).toFixed(2)}kg</strong>의 전체 무게는?`,
+            math: `${(aInt / 100).toFixed(2)} + ${(bInt / 100).toFixed(2)} = ?`,
+            answer: `${ans}kg`,
+            options: shuffle([
+              `${ans}kg`,
+              `${((aInt + bInt + 10) / 100).toFixed(2)}kg`,
+              `${((aInt + bInt - 10) / 100).toFixed(2)}kg`,
+              `${((aInt + bInt + 100) / 100).toFixed(2)}kg`
+            ]),
+            explain: `소수점을 맞추어 더하면 ${ans}kg입니다.`
+          };
+        }
+
+        if (stageId === "5-1") {
+          const base = randInt(32, 78);
+          const perBox = randInt(4, 9);
+          const boxes = randInt(3, 6);
+          const ans = base - perBox * boxes;
+          return {
+            topic: "5학년 1단계 · 자연수의 혼합 계산",
+            gem: "💚",
+            story: `에메랄드 <strong>${base}개</strong> 중 <strong>${perBox}개씩 ${boxes}상자</strong>를 출고한 뒤 남은 개수는?`,
+            math: `${base} - ${perBox} × ${boxes} = ?`,
+            answer: `${ans}개`,
+            options: shuffle([
+              `${ans}개`,
+              `${(base - perBox) * boxes}개`,
+              `${ans + perBox}개`,
+              `${ans - 2}개`
+            ]),
+            explain: `곱셈(${perBox}×${boxes}=${perBox * boxes})을 먼저 계산하면 ${ans}개입니다.`
+          };
+        }
+
+        if (stageId === "5-2") {
+          const pairs = [
+            { a: "1/2", b: "1/3", ans: "5/6", w: ["2/5", "2/6", "4/6"] },
+            { a: "1/2", b: "1/4", ans: "3/4", w: ["2/6", "1/6", "2/4"] },
+            { a: "2/3", b: "1/6", ans: "5/6", w: ["3/9", "3/6", "4/6"] },
+            { a: "1/3", b: "1/4", ans: "7/12", w: ["2/7", "5/12", "1/12"] },
+            { a: "3/4", b: "1/8", ans: "7/8", w: ["4/12", "5/8", "4/8"] },
+            { a: "2/5", b: "3/10", ans: "7/10", w: ["5/15", "5/10", "9/10"] },
+            { a: "5/6", b: "1/3", ans: "1/2", isSub: true, w: ["4/3", "4/6", "2/3"] },
+            { a: "3/4", b: "1/2", ans: "1/4", isSub: true, w: ["2/2", "1/2", "2/4"] }
+          ];
+          const p = pairs[randInt(0, pairs.length - 1)];
+          const op = p.isSub ? "-" : "+";
+          return {
+            topic: "5학년 2단계 · 분모가 다른 분수의 덧셈·뺄셈",
+            gem: "💚",
+            story: p.isSub
+              ? `에메랄드 가루 ${p.a}g 중 ${p.b}g을 사용했습니다. 남은 무게는?`
+              : `에메랄드 가루 ${p.a}g과 ${p.b}g을 합하면 모두 몇 g일까요?`,
+            math: `${p.a} ${op} ${p.b} = ?`,
+            answer: `${p.ans}g`,
+            options: shuffle([`${p.ans}g`, ...p.w.map((x) => `${x}g`)]),
+            explain: `분모를 같게 통분하여 계산하면 ${p.ans}g입니다.`
+          };
+        }
+
+        if (stageId === "5-3") {
+          const den = [4, 5, 6, 8, 9, 10][randInt(0, 5)];
+          const num = randInt(1, den - 1);
+          const mult = randInt(2, 6);
+          const ans = formatSimplifiedFraction(num * mult, den);
+          const w1 = formatSimplifiedFraction(num, den * mult);
+          const w2 = formatSimplifiedFraction((num + 1) * mult, den);
+          const w3 = `${num * mult}/${den + mult}`;
+          const opts = Array.from(new Set([ans, w1, w2, w3, `${num}/${den}`])).slice(0, 4);
+          return {
+            topic: "5학년 3단계 · (분수) × (자연수)",
+            gem: "💚",
+            story: `에메랄드 1묶음이 ${num}/${den}kg일 때, <strong>${mult}묶음</strong>의 무게를 기약분수로 구하세요.`,
+            math: `${num}/${den} × ${mult} = ?`,
+            answer: ans,
+            options: shuffle(opts),
+            explain: `분자 ${num}에 자연수 ${mult}를 곱하고 약분하면 ${ans}입니다.`
+          };
+        }
+
+        if (stageId === "5-4") {
+          const d1 = [3, 4, 5, 6][randInt(0, 3)];
+          const n1 = randInt(1, d1 - 1);
+          const d2 = [3, 4, 5, 6][randInt(0, 3)];
+          const n2 = randInt(1, d2 - 1);
+          const ans = formatSimplifiedFraction(n1 * n2, d1 * d2);
+          const w1 = formatSimplifiedFraction(n1 + n2, d1 + d2);
+          const w2 = formatSimplifiedFraction(n1 * d2, d1 * n2);
+          const w3 = `${n1 * n2}/${d1 + d2}`;
+          const opts = Array.from(new Set([ans, w1, w2, w3, `1/${d1 * d2}`])).slice(0, 4);
+          return {
+            topic: "5학년 4단계 · (진분수) × (진분수)",
+            gem: "💚",
+            story: `에메랄드 원석 ${n1}/${d1}g의 ${n2}/${d2}만큼을 세공에 사용했습니다. 사용한 양은?`,
+            math: `${n1}/${d1} × ${n2}/${d2} = ?`,
+            answer: ans,
+            options: shuffle(opts),
+            explain: `분모는 분모끼리(${d1}×${d2}), 분자는 분자끼리(${n1}×${n2}) 곱해 약분하면 ${ans}입니다.`
+          };
+        }
+
+        if (stageId === "5-5") {
+          const cases = [
+            { a: "1 1/2", b: "1 1/3", ans: "2", w: ["1 1/6", "2 1/6", "1 2/5"], exp: "3/2 × 4/3 = 12/6 = 2입니다." },
+            { a: "1 1/4", b: "1 1/5", ans: "1 1/2", w: ["1 1/20", "2 1/4", "1 2/9"], exp: "5/4 × 6/5 = 30/20 = 1 1/2입니다." },
+            { a: "1 2/3", b: "1 1/5", ans: "2", w: ["1 2/15", "2 2/15", "1 3/8"], exp: "5/3 × 6/5 = 30/15 = 2입니다." },
+            { a: "1 1/2", b: "1 2/3", ans: "2 1/2", w: ["1 2/6", "2 1/3", "3"], exp: "3/2 × 5/3 = 15/6 = 2 1/2입니다." },
+            { a: "2 1/2", b: "1 1/5", ans: "3", w: ["2 1/10", "2 2/7", "3 1/5"], exp: "5/2 × 6/5 = 30/10 = 3입니다." },
+            { a: "1 3/4", b: "1 1/7", ans: "2", w: ["1 3/28", "2 3/28", "1 4/11"], exp: "7/4 × 8/7 = 56/28 = 2입니다." }
+          ];
+          const c = cases[randInt(0, cases.length - 1)];
+          return {
+            topic: "5학년 5단계 · (대분수) × (대분수)",
+            gem: "💚",
+            story: `가로 ${c.a}m, 세로 ${c.b}m인 세공 작업대의 넓이를 구하세요.`,
+            math: `${c.a} × ${c.b} = ?`,
+            answer: c.ans,
+            options: shuffle([c.ans, ...c.w]),
+            explain: `대분수를 가분수로 고쳐서 곱하면 ${c.exp}`
+          };
+        }
+
+        if (stageId === "5-6") {
+          const a = randInt(12, 38);
+          const b = randInt(2, 9);
+          const rawProd = a * b;
+          const ans = (rawProd / 100).toFixed(2).replace(/0$/, "");
+          return {
+            topic: "5학년 6단계 · 소수의 곱셈",
+            gem: "💚",
+            story: `1상자 무게가 <strong>${(a / 10).toFixed(1)}kg</strong>일 때 <strong>${(b / 10).toFixed(1)}상자</strong>의 무게는?`,
+            math: `${(a / 10).toFixed(1)} × ${(b / 10).toFixed(1)} = ?`,
+            answer: `${ans}kg`,
+            options: shuffle(Array.from(new Set([
+              `${ans}kg`,
+              `${(rawProd / 10).toFixed(1)}kg`,
+              `${(rawProd / 1000).toFixed(3)}kg`,
+              `${rawProd}kg`
+            ]))),
+            explain: `소수점 아래 자리가 두 자리이므로 ${ans}kg입니다.`
+          };
+        }
+
+        if (stageId === "6-1") {
+          const cases = [
+            { expr: "3/4 ÷ 3", ans: "1/4", w: ["9/4", "3/12", "1/2"], exp: "3/4 × 1/3 = 1/4입니다." },
+            { expr: "4/5 ÷ 2", ans: "2/5", w: ["8/5", "4/10", "1/5"], exp: "분자 4를 2로 나누면 2/5입니다." },
+            { expr: "5/6 ÷ 5", ans: "1/6", w: ["25/6", "1/5", "5/30"], exp: "5/6 × 1/5 = 1/6입니다." },
+            { expr: "6/7 ÷ 3", ans: "2/7", w: ["18/7", "2/21", "3/7"], exp: "분자 6을 3으로 나누면 2/7입니다." }
+          ];
+          const c = cases[randInt(0, cases.length - 1)];
+          return {
+            topic: "6학년 1단계 · (분수) ÷ (자연수)",
+            gem: "👑",
+            story: `다이아 원석 무게를 똑같이 나누어 소포로 포장합니다. 알맞은 몫을 고르세요.`,
+            math: `${c.expr} = ?`,
+            answer: c.ans,
+            options: shuffle([c.ans, ...c.w]),
+            explain: c.exp
+          };
+        }
+
+        if (stageId === "6-2") {
+          const cases = [
+            { expr: "2/3 ÷ 1/6", ans: "4", w: ["1/9", "2", "3"], exp: "4/6 ÷ 1/6 = 4입니다." },
+            { expr: "3/5 ÷ 1/10", ans: "6", w: ["3/50", "3", "5"], exp: "6/10 ÷ 1/10 = 6입니다." },
+            { expr: "3/4 ÷ 1/8", ans: "6", w: ["3/32", "2", "4"], exp: "6/8 ÷ 1/8 = 6입니다." },
+            { expr: "4/5 ÷ 2/5", ans: "2", w: ["8/25", "1/2", "4"], exp: "4 ÷ 2 = 2입니다." }
+          ];
+          const c = cases[randInt(0, cases.length - 1)];
+          return {
+            topic: "6학년 2단계 · (분수) ÷ (분수)",
+            gem: "👑",
+            story: `다이아 원석 조각을 작은 상자로 나눕니다. 분수의 나눗셈을 계산하세요.`,
+            math: `${c.expr} = ?`,
+            answer: c.ans,
+            options: shuffle([c.ans, ...c.w]),
+            explain: c.exp
+          };
+        }
+
+        if (stageId === "6-3") {
+          const divisorTenths = randInt(3, 9);
+          const quotient = randInt(4, 16);
+          const dividend = ((divisorTenths * quotient) / 10).toFixed(1);
+          const divisorStr = (divisorTenths / 10).toFixed(1);
+          return {
+            topic: "6학년 3단계 · 소수의 나눗셈",
+            gem: "👑",
+            story: `다이아 <strong>${dividend}g</strong>을 한 반지에 <strong>${divisorStr}g씩</strong> 쓰면 몇 개를 만들까요?`,
+            math: `${dividend} ÷ ${divisorStr} = ?`,
+            answer: `${quotient}개`,
+            options: shuffle([
+              `${quotient}개`,
+              `${quotient * 10}개`,
+              `${quotient + 2}개`,
+              `${Math.max(1, quotient - 2)}개`
+            ]),
+            explain: `${divisorTenths * quotient} ÷ ${divisorTenths} = ${quotient}개입니다.`
+          };
+        }
+
+        const price = randInt(2, 9) * 1000;
+        const pct = [10, 20, 25, 50][randInt(0, 3)];
+        const discount = (price * pct) / 100;
+        const finalPrice = price - discount;
+        return {
+          topic: "6학년 4단계 · 비와 비율 (백분율 할인)",
+          gem: "👑",
+          story: `<strong>${price.toLocaleString()}원</strong> 보석 세트를 <strong>${pct}% 할인</strong>하면 실제 판매가는?`,
+          math: `${price.toLocaleString()}원의 ${pct}% 할인 = ?`,
+          answer: `${finalPrice.toLocaleString()}원`,
+          options: shuffle([
+            `${finalPrice.toLocaleString()}원`,
+            `${discount.toLocaleString()}원`,
+            `${(price - pct * 10).toLocaleString()}원`,
+            `${(finalPrice + 500).toLocaleString()}원`
+          ]),
+          explain: `할인 금액 ${discount.toLocaleString()}원을 빼면 ${finalPrice.toLocaleString()}원입니다.`
+        };
+      }
+
+      function generateTwentyQuestions(stageId) {
+        const list = [];
+        const used = new Set();
+        let guard = 0;
+        while (list.length < TOTAL_Q && guard < 800) {
+          guard++;
+          const q = makeQuestionForStage(stageId);
+          if (q.options.length < 4) continue;
+          if (used.has(q.math) && guard < 500) continue;
+          used.add(q.math);
+          list.push(q);
+        }
+        return list;
+      }
+
+      function startShift(grade, stageObj) {
+        playingGrade = Number(grade);
+        currentStageObj = stageObj;
+        questions = generateTwentyQuestions(stageObj.id);
+        qIndex = 0;
+        firstTryCount = 0;
+
+        const w = getWorker();
+        const wage = getPotentialWage(w.grade, playingGrade);
+
+        document.getElementById("workplaceLabel").textContent = `${playingGrade}학년 · ${stageObj.title.split("·")[0].trim()}`;
+        document.getElementById("liveWageBadge").textContent = `만점 보수: ${wage}원`;
+
+        refreshAllUI("happy");
+        showScreen("gameScreen");
+        renderCurrentQuestion();
+      }
+
+      function renderCurrentQuestion() {
+        const q = questions[qIndex];
+        missedCurrent = false;
+        refreshAllUI("happy");
+
+        const workerEl = document.getElementById("workAvatarPreview");
+        workerEl.classList.remove("packing-anim");
+
+        const crateEl = document.getElementById("liveCrateActor");
+        crateEl.classList.remove("shipped");
+        document.getElementById("crateGemIcon").textContent = q.gem;
+
+        const stampEl = document.getElementById("crateStampText");
+        stampEl.textContent = "포장 중";
+        stampEl.className = "box-stamp-label";
+
+        document.getElementById("progressFill").style.width = `${(qIndex / TOTAL_Q) * 100}%`;
+        document.getElementById("progressLabel").textContent = `${qIndex + 1} / ${TOTAL_Q} · ⭐ ${firstTryCount}개`;
+
+        document.getElementById("topicBadge").textContent = q.topic;
+        document.getElementById("orderStory").innerHTML = formatFractionsHTML(q.story);
+        document.getElementById("problemMath").innerHTML = formatFractionsHTML(q.math);
+
+        const grid = document.getElementById("choicesGrid");
+        grid.innerHTML = "";
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          btn.innerHTML = formatFractionsHTML(opt);
+          btn.addEventListener("click", () => handleChoice(opt, btn));
+          grid.appendChild(btn);
+        });
+
+        const fb = document.getElementById("feedbackBox");
+        fb.className = "feedback";
+        fb.innerHTML = "";
+        document.getElementById("nextBtn").className = "next-btn";
+      }
+
+      function handleChoice(chosen, btnEl) {
+        const q = questions[qIndex];
+        const fb = document.getElementById("feedbackBox");
+        const nextBtn = document.getElementById("nextBtn");
+
+        if (chosen === q.answer) {
+          playSound(true);
+          if (!missedCurrent) firstTryCount++;
+          btnEl.classList.add("correct");
+          document.querySelectorAll(".opt-btn").forEach((b) => (b.disabled = true));
+          document.getElementById("progressLabel").textContent = `${qIndex + 1} / ${TOTAL_Q} · ⭐ ${firstTryCount}개`;
+
+          const workerEl = document.getElementById("workAvatarPreview");
+          workerEl.classList.remove("packing-anim");
+          void workerEl.offsetWidth;
+          workerEl.classList.add("packing-anim");
+
+          const stampEl = document.getElementById("crateStampText");
+          stampEl.textContent = "합격! 쾅!";
+          stampEl.className = "box-stamp-label approved";
+
+          const crateEl = document.getElementById("liveCrateActor");
+          setTimeout(() => {
+            crateEl.classList.add("shipped");
+          }, 350);
+
+          fb.innerHTML = formatFractionsHTML(`✅ 출고 승인! ${q.explain}`);
+          fb.className = "feedback show ok";
+
+          nextBtn.textContent = qIndex === TOTAL_Q - 1 ? "퇴근하고 급여 받기 💰" : "다음 상자 포장하기 📦";
+          nextBtn.className = "next-btn show";
+        } else {
+          missedCurrent = true;
+          playSound(false);
+          btnEl.classList.add("wrong");
+          btnEl.disabled = true;
+          refreshAllUI("wow");
+          document.getElementById("crateStampText").textContent = "다시 확인!";
+          fb.textContent = `🚨 불량 발생! 차근차근 다시 계산해 보세요.`;
+          fb.className = "feedback show err";
+        }
+      }
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        if (qIndex < TOTAL_Q - 1) {
+          qIndex++;
+          renderCurrentQuestion();
+        } else {
+          finishShift();
+        }
+      });
+
+      async function finishShift() {
+        document.getElementById("progressFill").style.width = "100%";
+        const isPerfect = firstTryCount === TOTAL_Q;
+        const w = getWorker();
+        const earnedWage = isPerfect ? getPotentialWage(w.grade, playingGrade) : 0;
+
+        if (isPerfect) {
+          playSound(true);
+          w.balance += earnedWage;
+          w.totalEarned = (w.totalEarned || 0) + earnedWage;
+          saveState();
+        }
+
+        renderWorkersList();
+        refreshAllUI("happy");
+
+        document.getElementById("resultHeadline").textContent = isPerfect
+          ? `완벽 출고! 일당 ${earnedWage}원 적립!`
+          : `20문항 포장 근무 완료!`;
+        document.getElementById("resultSubtext").textContent = isPerfect
+          ? `20문제를 불량 0개로 통과했어요! 아바타 상점에서 꾸며보세요!`
+          : `20문제 중 ${firstTryCount}문제를 한 번에 맞혔어요. 만점 시 ${getPotentialWage(w.grade, playingGrade)}원이 지급됩니다.`;
+
+        document.getElementById("slipName").textContent = `${state.currentWorker} (${w.grade}학년)`;
+        document.getElementById("slipZone").textContent = currentStageObj.title;
+        document.getElementById("slipAccuracy").textContent = `${firstTryCount} / ${TOTAL_Q}문제 (${firstTryCount * 5}점)`;
+        document.getElementById("slipEarned").textContent = isPerfect ? `+${earnedWage}원` : "0원";
+        document.getElementById("slipTotal").textContent = `${w.balance.toLocaleString()}원`;
+
+        showScreen("resultScreen");
+
+        const sheetStatus = document.getElementById("sheetSyncStatus");
+        const url = (state.sheetUrl || DEFAULT_GOOGLE_SCRIPT_URL || "").trim();
+        if (isPerfect && url) {
+          sheetStatus.textContent = "☁️ 선생님 구글 시트로 전송 중...";
+          try {
+            await fetch(url, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                name: state.currentWorker,
+                grade: `${w.grade}학년(${currentStageObj.title})`,
+                score: firstTryCount * 5,
+                earned: earnedWage
+              })
+            });
+            sheetStatus.textContent = "✅ 선생님 구글 스프레드시트에 기록 완료!";
+          } catch (e) {
+            sheetStatus.textContent = "📱 기기 장부에 저장되었습니다.";
+          }
+        } else {
+          sheetStatus.textContent = isPerfect
+            ? "🎨 아래 [번 돈으로 아바타 꾸미기] 버튼을 눌러보세요!"
+            : `💡 20문제 모두 한 번에 맞히면 ${getPotentialWage(w.grade, playingGrade)}원이 적립됩니다!`;
+        }
+      }
+
+      document.getElementById("workAgainBtn").addEventListener("click", () => startShift(playingGrade, currentStageObj));
+      document.getElementById("quitShiftBtn").addEventListener("click", () => {
+        renderWorkersList();
+        refreshAllUI();
+        showScreen("startScreen");
+      });
+      document.getElementById("resultBackHomeBtn").addEventListener("click", () => {
+        renderWorkersList();
+        refreshAllUI();
+        showScreen("startScreen");
+      });
+
+      /* 적립금 & 급여 장부 모달 */
+      const ledgerModal = document.getElementById("ledgerModal");
+      const ledgerListContainer = document.getElementById("ledgerListContainer");
+      const sheetUrlInput = document.getElementById("sheetUrlInput");
+
+      function renderLedgerModal() {
+        sheetUrlInput.value = state.sheetUrl || DEFAULT_GOOGLE_SCRIPT_URL || "";
+        ledgerListContainer.innerHTML = "";
+        Object.keys(state.workers).forEach((name) => {
+          const info = state.workers[name];
+          const row = document.createElement("div");
+          row.className = "ledger-row";
+          row.innerHTML = `
+            <div>
+              <strong style="font-size:0.95rem;">${name} (${info.grade || 3}학년)</strong>
+              <div style="font-size:0.78rem; color:#cbd5e1;">
+                총 번 돈: <strong>${(info.totalEarned || info.balance).toLocaleString()}원</strong> ·
+                사용액: ${(info.spent || 0).toLocaleString()}원 ·
+                잔액: <strong style="color:#fbbf24;">${info.balance.toLocaleString()}원</strong>
+              </div>
+            </div>
+          `;
+          const resetBtn = document.createElement("button");
+          resetBtn.type = "button";
+          resetBtn.className = "btn-reset";
+          resetBtn.textContent = "정산 초기화";
+          resetBtn.addEventListener("click", () => {
+            state.workers[name].balance = 0;
+            state.workers[name].totalEarned = 0;
+            state.workers[name].spent = 0;
+            saveState();
+            renderWorkersList();
+            refreshAllUI();
+            renderLedgerModal();
+          });
+          row.appendChild(resetBtn);
+          ledgerListContainer.appendChild(row);
+        });
+      }
+
+      function openLedgerModal() {
+        renderLedgerModal();
+        ledgerModal.classList.add("open");
+      }
+
+      document.getElementById("openLedgerTopBtn").addEventListener("click", openLedgerModal);
+      document.getElementById("stageLedgerBtn").addEventListener("click", openLedgerModal);
+
+      document.getElementById("saveSheetUrlBtn").addEventListener("click", () => {
+        state.sheetUrl = sheetUrlInput.value.trim();
+        saveState();
+        document.getElementById("saveSheetUrlBtn").textContent = "저장됨 ✓";
+        setTimeout(() => {
+          document.getElementById("saveSheetUrlBtn").textContent = "저장";
+        }, 1500);
+      });
+
+      document.getElementById("closeLedgerBtn").addEventListener("click", () => {
+        ledgerModal.classList.remove("open");
+      });
+
+      initBackgroundImage();
+      renderWorkersList();
+      refreshAllUI();
+    })();
+  </script>
+</body>
+</html>
